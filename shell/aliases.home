@@ -3,3 +3,6 @@
 # =============================================================================
 
 # --- Add your home-specific aliases below ---
+
+# Unity CLI
+if [ -f "$HOME/.unity/env" ]; then . "$HOME/.unity/env"; fi

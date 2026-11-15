@@ -183,6 +183,11 @@ configure_cmux() {
   ln -sf "$SCRIPT_DIR/cmux/cmux.json" "$cmux_dir/cmux.json"
   ok "Linked cmux.json"
 
+  # Terminal font/theme come from Ghostty config, not cmux.json.
+  mkdir -p "$HOME/.config/ghostty"
+  ln -sf "$SCRIPT_DIR/cmux/ghostty.conf" "$HOME/.config/ghostty/config"
+  ok "Linked Ghostty config (terminal font)"
+
   # Link sidebar files individually so local experiments can sit alongside.
   for sidebar in "$SCRIPT_DIR"/cmux/sidebars/*; do
     ln -sf "$sidebar" "$cmux_dir/sidebars/${sidebar:t}"
