@@ -197,6 +197,24 @@ configure_cmux() {
   ok "Linked cmux sidebars (cards selected)"
 }
 
+# --- herdr ---
+configure_herdr() {
+  info "Configuring herdr..."
+  local herdr_dir="$HOME/.config/herdr"
+  mkdir -p "$herdr_dir"
+
+  if [[ -f "$herdr_dir/config.toml" && ! -L "$herdr_dir/config.toml" ]]; then
+    warn "Backing up existing herdr config.toml to config.toml.bak"
+    cp "$herdr_dir/config.toml" "$herdr_dir/config.toml.bak"
+  fi
+  ln -sf "$SCRIPT_DIR/herdr/config.toml" "$herdr_dir/config.toml"
+  ok "Linked herdr config.toml"
+
+  # SessionStart hook that reports Claude Code sessions to herdr.
+  herdr integration install claude
+  ok "Installed herdr Claude Code integration"
+}
+
 # --- Remove OMZ (if present) ---
 remove_omz() {
   if [[ -d "$HOME/.oh-my-zsh" ]]; then
@@ -225,6 +243,7 @@ main() {
   configure_claude_code
   configure_iterm2
   configure_cmux
+  configure_herdr
 
   # Run profile-specific setup if it exists
   local profile_script="$SCRIPT_DIR/profiles/$PROFILE.sh"

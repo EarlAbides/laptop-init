@@ -18,6 +18,9 @@ brew "zsh-syntax-highlighting"
 # --- Node ---
 brew "node"
 
+# --- Terminal multiplexer ---
+brew "herdr"
+
 # --- Nerd Fonts ---
 cask "font-0xproto-nerd-font"
 cask "font-3270-nerd-font"
@@ -28,4 +31,4 @@ cask "font-profont-nerd-font"
 cask "font-sauce-code-pro-nerd-font"
 cask "font-terminess-ttf-nerd-font"
 
-# VS Code, iTerm2 and cmux auto-update themselves — install manually
+# VS Code, iTerm2, cmux and Ghostty auto-update themselves — install manually
