@@ -214,11 +214,14 @@ configure_herdr() {
   herdr integration install claude
   ok "Installed herdr Claude Code integration"
 
-  # Cockpit: the herdr plugin, its cockpit binary on PATH, and the Herdr app layout.
+  # Cockpit for the Herdr app: the herdr plugin (for its binary), the binary on PATH, and the app layout.
   # The Herdr app's cockpit mod reads ~/.config/herdr-app/cockpit.json, which `app install` writes.
   if ! jq -e '.[] | select(.plugin_id == "cockpit")' "$herdr_dir/plugins.json" >/dev/null 2>&1; then
     herdr plugin install quaresc/cockpit/herdr --yes
   fi
+  # Cockpit runs in the Herdr app only. The plugin stays installed for its cockpit binary;
+  # disabled, its hooks do not pin cockpit's spaces in the herdr TUI.
+  herdr plugin disable cockpit >/dev/null
   local cockpit_root
   cockpit_root=$(jq -r '.[] | select(.plugin_id == "cockpit") | .plugin_root' "$herdr_dir/plugins.json")
   mkdir -p "$HOME/.config/cockpit" "$HOME/.local/bin"

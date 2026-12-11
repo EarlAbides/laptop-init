@@ -9,17 +9,13 @@ onboarding = false
 name = "terminal"
 
 [ui.toast]
-# Cockpit sends the system notifications; herdr keeps its own as in-app toasts so none arrives twice.
-delivery = "herdr"
+# macOS notifications when a background agent finishes or needs input, as cmux does.
+delivery = "system"
 
 [ui]
 # 1.5x the defaults (26 and 36): the card rows need the room.
 sidebar_width = 39
 sidebar_max_width = 54
-# Cockpit: one agent per space, so the tab row only shows in a space with several tabs.
-hide_tab_bar_when_single_tab = true
-# Cockpit: blocked and finished agents float to the top of the agent panel.
-agent_panel_sort = "priority"
 
 # --- Sidebar: the cmux workspace cards (cmux/sidebars/cards.js) as herdr rows ---
 # Custom $tokens come from claude/statusline.sh via `herdr ... report-metadata`.
@@ -31,40 +27,10 @@ row_gap = 1
 rows = [
   ["state_icon", { token = "workspace", bold = true }],
   [{ token = "branch", fg = "#859900" }, { token = "$dirty", fg = "#f5a623" }, "git_status"],
-  # Cockpit counts (inbox space, app spaces, actions and terminal sessions).
-  [{ token = "$review", dim = true }],
-  [{ token = "$ci_fail", fg = "#FF8080" }, { token = "$ci_ok", dim = true }],
-  [{ token = "$tickets", dim = true }],
-  [{ token = "$limits", dim = true }],
-  # Each app space's count, one row for all since a space has one app (the mail space's messages that need you too);
-  # monitor and routines red when something failed.
-  [
-    { token = "$mail", dim = true },
-    { token = "$todo", dim = true },
-    { token = "$runbook", dim = true },
-    { token = "$meetings", fg = "#FFC799" },
-    { token = "$monitor_bad", fg = "#FF8080" },
-    { token = "$monitor", dim = true },
-    { token = "$routines_bad", fg = "#FF8080" },
-    { token = "$routines", dim = true },
-    { token = "$review_space", dim = true },
-  ],
-  # The actions space's sessions, one per line with its state; one waiting for you in the accent colour.
-  [{ token = "$act_1", dim = true }, { token = "$act_1_wait", fg = "#FFC799" }],
-  [{ token = "$act_2", dim = true }, { token = "$act_2_wait", fg = "#FFC799" }],
-  [{ token = "$act_3", dim = true }, { token = "$act_3_wait", fg = "#FFC799" }],
-  [{ token = "$act_4", dim = true }, { token = "$act_4_wait", fg = "#FFC799" }],
-  [{ token = "$act_5", dim = true }, { token = "$act_5_wait", fg = "#FFC799" }],
-  [{ token = "$act_6", dim = true }, { token = "$act_6_wait", fg = "#FFC799" }],
-  # What runs in the other pinned spaces, one terminal per line with its agent and state; one waiting for you in the accent colour.
-  [{ token = "$term_1", dim = true }, { token = "$term_1_wait", fg = "#FFC799" }],
-  [{ token = "$term_2", dim = true }, { token = "$term_2_wait", fg = "#FFC799" }],
-  [{ token = "$term_3", dim = true }, { token = "$term_3_wait", fg = "#FFC799" }],
 ]
 
 [ui.sidebar.agents]
 row_gap = 1
-rows = [["state_icon", "workspace"]]
 
 # Card body: status, model · cost · context meter, then the session title
 # Claude sets on the terminal (the closest herdr has to "latest message").
@@ -84,111 +50,3 @@ claude = [
   ] }],
   [{ token = "terminal_title_stripped", dim = true }],
 ]
-
-# --- Cockpit keys (from ~/.config/cockpit/herdr/config.example.toml) ---
-
-# The palette over the pane in view: every app's items, the week's events, past sessions and cockpit's commands; over a
-# Claude session, a found item can go into it.
-[[keys.command]]
-key = "prefix+space"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/palette.sh"
-description = "cockpit palette"
-
-# Every agent: who needs you, answered from the popup, with recap, go and snooze.
-[[keys.command]]
-key = "prefix+shift+a"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/popup.sh agents"
-description = "agents"
-
-# The prompt queue of the agent in view: follow-ups sent once it is free.
-[[keys.command]]
-key = "prefix+shift+q"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/popup.sh queue"
-description = "prompt queue"
-
-# Start work: a prompt, a ticket's key or a PR's URL becomes a worktree, a space and an agent, planned before Enter.
-[[keys.command]]
-key = "prefix+shift+s"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/popup.sh start-work"
-description = "start work"
-
-# The agents a restart stopped, resumed where they were.
-[[keys.command]]
-key = "prefix+shift+u"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/cockpit.sh resume all"
-description = "resume agents"
-
-# The page of the terminal-browser beside the focused pane, in the default browser.
-[[keys.command]]
-key = "prefix+f"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/browse.sh --external"
-description = "page beside, in the default browser"
-
-# Jump to the pinned spaces.
-[[keys.command]]
-key = "prefix+i"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh inbox"
-description = "inbox space"
-
-[[keys.command]]
-key = "prefix+t"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh terminal"
-description = "terminal space"
-
-[[keys.command]]
-key = "prefix+a"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh actions"
-description = "actions space"
-
-[[keys.command]]
-key = "prefix+d"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh to-do"
-description = "to-do space"
-
-[[keys.command]]
-key = "prefix+u"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh runbook"
-description = "runbook space"
-
-[[keys.command]]
-key = "prefix+m"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh meetings"
-description = "meetings space"
-
-[[keys.command]]
-key = "prefix+o"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh monitor"
-description = "monitor space"
-
-[[keys.command]]
-key = "prefix+y"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh routines"
-description = "routines space"
-
-# The review space, when pinned: an agent's changes commented line by line and sent back to it.
-[[keys.command]]
-key = "prefix+shift+c"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh review"
-description = "review space"
-
-# prefix+e is herdr's edit_scrollback, so mail takes prefix+shift+e.
-[[keys.command]]
-key = "prefix+shift+e"
-type = "shell"
-command = "sh ~/.config/cockpit/herdr/focus-space.sh mail"
-description = "mail space"
