@@ -12,7 +12,7 @@ Bootstrap script for setting up a fresh development machine with preferred tools
 - Configures the Claude Code status line
 - Configures your terminal emulator (iTerm2 on macOS, Windows Terminal on Windows)
 - Configures [cmux](https://cmux.com) (macOS only; cmux has no Windows build): fixed workspace order and a card sidebar that has group-colored title bars, directory-name titles, starship-colored branches and a Claude context meter
-- Configures [herdr](https://herdr.dev) (macOS): sidebar rows that show the cmux card data (branch and dirty marker, agent status, model, cost, context meter, session title), terminal-palette theme, system notifications and the Claude Code integration. Run it in [Ghostty](https://ghostty.org), which reads the same `cmux/ghostty.conf`
+- Configures [herdr](https://herdr.dev) (macOS): sidebar rows that show the cmux card data (branch and dirty marker, agent status, model, cost, context meter, session title), terminal-palette theme, the Claude Code integration and [cockpit](https://github.com/quaresc/cockpit) (herdr plugin, Herdr app layout, Claude Code plugin; the work profile adds its config). Run it in [Ghostty](https://ghostty.org), which reads the same `cmux/ghostty.conf`
 
 ## Profiles
 
@@ -55,6 +55,7 @@ iterm2/                 iTerm2 preferences
 cmux/cmux.json          cmux settings (non-default only)
 cmux/sidebars/cards.js  cmux workspace-card sidebar (fed by claude/statusline.sh)
 herdr/config.toml       herdr settings (non-default only)
+cockpit/config.work.json  cockpit config for the work profile (copied, not linked)
 profiles/home.sh        Home post-setup hook
 profiles/work.sh        Work post-setup hook
 ```

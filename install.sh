@@ -213,6 +213,26 @@ configure_herdr() {
   # SessionStart hook that reports Claude Code sessions to herdr.
   herdr integration install claude
   ok "Installed herdr Claude Code integration"
+
+  # Cockpit: the herdr plugin, its cockpit binary on PATH, and the Herdr app layout.
+  # The Herdr app's cockpit mod reads ~/.config/herdr-app/cockpit.json, which `app install` writes.
+  if ! jq -e '.[] | select(.plugin_id == "cockpit")' "$herdr_dir/plugins.json" >/dev/null 2>&1; then
+    herdr plugin install quaresc/cockpit/herdr --yes
+  fi
+  local cockpit_root
+  cockpit_root=$(jq -r '.[] | select(.plugin_id == "cockpit") | .plugin_root' "$herdr_dir/plugins.json")
+  mkdir -p "$HOME/.config/cockpit" "$HOME/.local/bin"
+  ln -sfn "$cockpit_root" "$HOME/.config/cockpit/herdr"
+  sh "$HOME/.config/cockpit/herdr/fetch-apps.sh"
+  ln -sfn "$HOME/.config/cockpit/herdr/bin/cockpit" "$HOME/.local/bin/cockpit"
+  if [[ -x "$HOME/.local/bin/herdr-app" ]]; then
+    sh "$HOME/.config/cockpit/herdr/cockpit.sh" app install
+  fi
+  if ! claude plugin list 2>/dev/null | grep -q 'cockpit@cockpit'; then
+    claude plugin marketplace add quaresc/cockpit
+    claude plugin install cockpit@cockpit
+  fi
+  ok "Installed cockpit (herdr plugin, Herdr app layout, Claude Code plugin)"
 }
 
 # --- Remove OMZ (if present) ---
