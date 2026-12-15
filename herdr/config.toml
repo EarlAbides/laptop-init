@@ -10,7 +10,7 @@ name = "terminal"
 
 [ui.toast]
 # macOS notifications when a background agent finishes or needs input, as cmux does.
-delivery = "system"
+delivery = "herdr"
 
 [ui]
 # 1.5x the defaults (26 and 36): the card rows need the room.
