@@ -15,6 +15,13 @@ figures out of this public repo), then look at what a real snapshot contains:
   costs. Those are list-price estimates for this machine only, and the status line
   deletes snapshots after about a week, so it would need to keep a running total.
 
+## Herdr layouts
+
+- `herdr-app/layouts/mine.json` is a work in progress, to be continued on the work machine.
+  `install.sh` links it, so commit edits from here.
+- `herdr-app/roundup.sh` installs a third-party layout at a reviewed commit. Run it only when
+  asked, and review the changes before moving the commit forward.
+
 ## Earlier herdr setup
 
 Terminal herdr config and cockpit were removed from this repo. A machine that ran

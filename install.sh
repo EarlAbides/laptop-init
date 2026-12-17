@@ -212,6 +212,20 @@ configure_herdr_app() {
   fi
   ln -sfn "$SCRIPT_DIR/herdr-app/mods/usage" "$mod"
   ok "Linked usage mod"
+
+  mkdir -p "$app_dir/themes" "$app_dir/layouts"
+  ln -sf "$SCRIPT_DIR/herdr-app/themes/ghostty.json" "$app_dir/themes/ghostty.json"
+  # Linked so work-in-progress edits land in the repo.
+  ln -sf "$SCRIPT_DIR/herdr-app/layouts/mine.json" "$app_dir/layouts/mine.json"
+  ok "Linked theme and layout"
+
+  # Same font and colors as Ghostty; other settings are preserved.
+  local settings="$app_dir/settings.json"
+  [[ -f "$settings" ]] || echo '{}' > "$settings"
+  local merged
+  merged=$(jq '. + {theme: "ghostty", font: "FiraCode Nerd Font", font_size: 14, font_weight: 400}' "$settings")
+  echo "$merged" > "$settings"
+  ok "Set Herdr app font and theme"
 }
 
 # --- Remove OMZ (if present) ---

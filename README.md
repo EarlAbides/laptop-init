@@ -51,6 +51,9 @@ git/gitconfig.work      Work git identity
 starship/starship.toml  Starship prompt config (shared cross-platform)
 claude/statusline.sh    Claude Code status line (bash)
 herdr-app/mods/usage/   Herdr app pane: Claude limits, context and cost (fed by the status line)
+herdr-app/layouts/      Herdr app layouts (mine.json is a work in progress)
+herdr-app/themes/       Herdr app theme matching cmux/ghostty.conf
+herdr-app/roundup.sh    Optional: installs the Herdr-Roundup layout with the usage pane (run by hand)
 iterm2/                 iTerm2 preferences
 cmux/cmux.json          cmux settings (non-default only)
 cmux/sidebars/cards.js  cmux workspace-card sidebar (fed by claude/statusline.sh)
