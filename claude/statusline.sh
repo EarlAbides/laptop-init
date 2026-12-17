@@ -94,6 +94,15 @@ if [ -n "$sid" ] && mkdir -p "$usage_dir" 2>/dev/null; then
     cost: .cost.total_cost_usd, limits: .rate_limits}' > "$usage_dir/$sid.tmp" 2>/dev/null &&
     mv "$usage_dir/$sid.tmp" "$usage_dir/$sid.json"
   find "$usage_dir" -type f -mtime +7 -delete 2>/dev/null
+  # Month-to-date spend for the pane: one file per session per month, outside
+  # usage_dir so the cleanup above keeps it.
+  # ponytail: a session that runs into a new month counts its whole cost in
+  # both months; if a resumed session restarts its cost at 0, the earlier cost
+  # is lost. Store a delta per render if that matters.
+  spend_dir="$HOME/.claude/usage-spend/$(date +%Y-%m)"
+  if [ -n "$cost" ] && [ "$cost" != "null" ] && mkdir -p "$spend_dir" 2>/dev/null; then
+    printf '%s\n' "$cost" > "$spend_dir/$sid"
+  fi
 fi
 
 # --- cmux: publish stats for the workspace card (cmux/sidebars/cards.js) ---
