@@ -32,7 +32,6 @@ if git -C "$cwd" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   fi
   if [ -n "$(git -C "$cwd" status --porcelain 2>/dev/null)" ]; then
     # Dirty: orange #f5a623
-    git_dirty=1
     git_info=$(printf "\033[38;2;245;166;35m%s\033[0m" "$branch")
   else
     # Clean: green #859900
@@ -86,6 +85,17 @@ if [ -f "$pony_flag" ]; then
   fi
 fi
 
+# --- Usage snapshot: one file per session, read by the Herdr app's usage pane ---
+usage_dir="$HOME/.claude/usage"
+sid=$(echo "$input" | jq -r '.session_id // empty')
+if [ -n "$sid" ] && mkdir -p "$usage_dir" 2>/dev/null; then
+  echo "$input" | jq -c '{at: (now | floor), name: .session_name, dir: (.workspace.project_dir // .cwd),
+    model: .model.display_name, context: .context_window.used_percentage,
+    cost: .cost.total_cost_usd, limits: .rate_limits}' > "$usage_dir/$sid.tmp" 2>/dev/null &&
+    mv "$usage_dir/$sid.tmp" "$usage_dir/$sid.json"
+  find "$usage_dir" -type f -mtime +7 -delete 2>/dev/null
+fi
+
 # --- cmux: publish stats for the workspace card (cmux/sidebars/cards.js) ---
 # The custom sidebar can read a workspace's progress but not its statuses, so
 # progress carries them: value = context used, label = "model · cost".
@@ -95,26 +105,6 @@ if [ -n "$CMUX_WORKSPACE_ID" ] && command -v cmux >/dev/null 2>&1 && [ -n "$pct"
   card_label=$(printf '%s' "$model" | sed 's/ (\(.*\) context)/ \1/')
   [ -n "$cost_fmt" ] && card_label="$card_label · $cost_fmt"
   (cmux set-progress "$(awk "BEGIN{print $pct/100}")" --label "$card_label" >/dev/null 2>&1 &)
-fi
-
-# --- herdr: publish stats for the sidebar rows (herdr/config.toml) ---
-# ctx is a 5-cell meter, one filled cell per 20% band, so the config's
-# starts_with rules can color it by band. dirty marks the workspace branch.
-# ponytail: dirty only refreshes when Claude renders; a herdr git_dirty token would replace it.
-if [ -n "$HERDR_PANE_ID" ] && command -v herdr >/dev/null 2>&1; then
-  herdr_model=$(printf '%s' "$model" | sed 's/ (\(.*\) context)/ \1/')
-  set -- --token "model=$herdr_model"
-  if [ -n "$pct" ]; then
-    cells=$((pct / 20 + 1)); [ "$cells" -gt 5 ] && cells=5
-    meter=$(printf '%*s' "$cells" '' | sed 's/ /▰/g')$(printf '%*s' $((5 - cells)) '' | sed 's/ /▱/g')
-    set -- "$@" --token "ctx=$meter $pct%"
-  fi
-  [ -n "$cost_fmt" ] && set -- "$@" --token "cost=$cost_fmt"
-  (herdr pane report-metadata "$HERDR_PANE_ID" --source claude-statusline "$@" >/dev/null 2>&1 &)
-  if [ -n "$HERDR_WORKSPACE_ID" ] && [ -n "$branch" ]; then
-    if [ -n "$git_dirty" ]; then set -- --token "dirty=✚"; else set -- --clear-token dirty; fi
-    (herdr workspace report-metadata "$HERDR_WORKSPACE_ID" --source claude-statusline "$@" >/dev/null 2>&1 &)
-  fi
 fi
 
 # --- Assemble: dir  branch [model] ctx cost ---

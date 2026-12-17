@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Usage",
+  "palette": [
+    { "title": "Claude usage", "command": "mod.open", "args": { "name": "usage" }, "words": "limits cost context" }
+  ]
+}

@@ -50,6 +50,7 @@ git/gitconfig.home      Home git identity
 git/gitconfig.work      Work git identity
 starship/starship.toml  Starship prompt config (shared cross-platform)
 claude/statusline.sh    Claude Code status line (bash)
+herdr-app/mods/usage/   Herdr app pane: Claude limits, context and cost (fed by the status line)
 iterm2/                 iTerm2 preferences
 cmux/cmux.json          cmux settings (non-default only)
 cmux/sidebars/cards.js  cmux workspace-card sidebar (fed by claude/statusline.sh)

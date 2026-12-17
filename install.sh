@@ -197,6 +197,23 @@ configure_cmux() {
   ok "Linked cmux sidebars (cards selected)"
 }
 
+# --- Herdr app ---
+# Links our mods into the Herdr app. Run the app once first so its folder exists.
+configure_herdr_app() {
+  local app_dir="$HOME/.config/herdr-app"
+  [[ -d "$app_dir" ]] || return 0
+  info "Configuring the Herdr app..."
+  mkdir -p "$app_dir/mods"
+  local mod="$app_dir/mods/usage"
+  # Back up outside mods/, where Herdr would load the copy as another mod.
+  if [[ -d "$mod" && ! -L "$mod" ]]; then
+    warn "Backing up existing usage mod to usage-mod.bak"
+    mv "$mod" "$app_dir/usage-mod.bak"
+  fi
+  ln -sfn "$SCRIPT_DIR/herdr-app/mods/usage" "$mod"
+  ok "Linked usage mod"
+}
+
 # --- Remove OMZ (if present) ---
 remove_omz() {
   if [[ -d "$HOME/.oh-my-zsh" ]]; then
@@ -225,6 +242,7 @@ main() {
   configure_claude_code
   configure_iterm2
   configure_cmux
+  configure_herdr_app
 
   # Run profile-specific setup if it exists
   local profile_script="$SCRIPT_DIR/profiles/$PROFILE.sh"
