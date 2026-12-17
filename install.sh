@@ -197,47 +197,6 @@ configure_cmux() {
   ok "Linked cmux sidebars (cards selected)"
 }
 
-# --- herdr ---
-configure_herdr() {
-  info "Configuring herdr..."
-  local herdr_dir="$HOME/.config/herdr"
-  mkdir -p "$herdr_dir"
-
-  if [[ -f "$herdr_dir/config.toml" && ! -L "$herdr_dir/config.toml" ]]; then
-    warn "Backing up existing herdr config.toml to config.toml.bak"
-    cp "$herdr_dir/config.toml" "$herdr_dir/config.toml.bak"
-  fi
-  ln -sf "$SCRIPT_DIR/herdr/config.toml" "$herdr_dir/config.toml"
-  ok "Linked herdr config.toml"
-
-  # SessionStart hook that reports Claude Code sessions to herdr.
-  herdr integration install claude
-  ok "Installed herdr Claude Code integration"
-
-  # Cockpit for the Herdr app: the herdr plugin (for its binary), the binary on PATH, and the app layout.
-  # The Herdr app's cockpit mod reads ~/.config/herdr-app/cockpit.json, which `app install` writes.
-  if ! jq -e '.[] | select(.plugin_id == "cockpit")' "$herdr_dir/plugins.json" >/dev/null 2>&1; then
-    herdr plugin install quaresc/cockpit/herdr --yes
-  fi
-  # Cockpit runs in the Herdr app only. The plugin stays installed for its cockpit binary;
-  # disabled, its hooks do not pin cockpit's spaces in the herdr TUI.
-  herdr plugin disable cockpit >/dev/null
-  local cockpit_root
-  cockpit_root=$(jq -r '.[] | select(.plugin_id == "cockpit") | .plugin_root' "$herdr_dir/plugins.json")
-  mkdir -p "$HOME/.config/cockpit" "$HOME/.local/bin"
-  ln -sfn "$cockpit_root" "$HOME/.config/cockpit/herdr"
-  sh "$HOME/.config/cockpit/herdr/fetch-apps.sh"
-  ln -sfn "$HOME/.config/cockpit/herdr/bin/cockpit" "$HOME/.local/bin/cockpit"
-  if [[ -x "$HOME/.local/bin/herdr-app" ]]; then
-    sh "$HOME/.config/cockpit/herdr/cockpit.sh" app install
-  fi
-  if ! claude plugin list 2>/dev/null | grep -q 'cockpit@cockpit'; then
-    claude plugin marketplace add quaresc/cockpit
-    claude plugin install cockpit@cockpit
-  fi
-  ok "Installed cockpit (herdr plugin, Herdr app layout, Claude Code plugin)"
-}
-
 # --- Remove OMZ (if present) ---
 remove_omz() {
   if [[ -d "$HOME/.oh-my-zsh" ]]; then
@@ -266,7 +225,6 @@ main() {
   configure_claude_code
   configure_iterm2
   configure_cmux
-  configure_herdr
 
   # Run profile-specific setup if it exists
   local profile_script="$SCRIPT_DIR/profiles/$PROFILE.sh"
